@@ -96,8 +96,51 @@ def get_refuel_and_history(tank_id, session, refuel_history_id):
     return existing_ref
 
     
+def get_tank_statistics(session):
+    statement = select(
+        func.count(Tank.id).label('total_tanks'),
+        func.coalesce(func.sum(Tank.fuel_volume), 0).label('total_fuel_volume'),
+        func.coalesce(func.avg(Tank.fuel_volume), 0).label('average_fuel_volume'),
+        func.coalesce(func.max(Tank.fuel_volume), 0).label('max_fuel_volume'),
+        func.coalesce(func.min(Tank.fuel_volume), 0).label('min_fuel_volume')
+    )
 
+    result = session.execute(statement)
+    statistics = result.one()
+
+    return {
+        'total_tanks': statistics.total_tanks,
+        'total_fuel_volume': statistics.total_fuel_volume,
+        'average_fuel_volume': statistics.average_fuel_volume,
+        'max_fuel_volume': statistics.max_fuel_volume,
+        'min_fuel_volume': statistics.min_fuel_volume
+    }
+
+
+def get_statistics_by_fuel(session, min_total_volume):
+    statement = select(
+        Tank.fuel_type,
+        func.count(Tank.id).label('total_tanks'),
+        func.coalesce(func.sum(Tank.fuel_volume), 0).label('total_fuel_volume'),
+        func.coalesce(func.avg(Tank.fuel_volume), 0).label('average_fuel_volume')
+    ).group_by(Tank.fuel_type)
+
+    if min_total_volume is not None:
+        statement = statement.having(func.coalesce(func.sum(Tank.fuel_volume), 0) 
+                                    >= min_total_volume)
+
+    statement = statement.order_by(func.sum(Tank.fuel_volume).desc())
+
+    result = session.execute(statement)
+
+    statistics = result.all()
     
+    return statistics
+        
+
+
+
+
 
 def tank_name(tank_id, session):
     statement = select(Tank.name).where(Tank.id == tank_id)

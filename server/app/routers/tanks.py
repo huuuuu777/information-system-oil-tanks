@@ -6,7 +6,7 @@ from decimal import Decimal
 from app.models.tank import Tank
 from app.services.exceptions import SourceTankNotFoundError, DestinationTankNotFoundError
 from app.schemas.tank import (TankResponse, TankCreate, TankUpdate,
-TankRead, NameResponce, UploadResponse, TankPatch, TankRefuel)
+TankRead, NameResponce, UploadResponse, TankPatch, TankRefuel, TankStatistics, FuelTypeStatistics)
 from app.schemas.fuel_transfer import FuelTransferCreate, FuelTransferResponse
 from app.schemas.refuel_history import HistoryResponse, PaginationHistory
 from app.database import get_session
@@ -21,7 +21,9 @@ from app.services.tank_service import (get_tank_by_id,
     refuel,
     get_refuel_history,
     get_refuel_and_history,
-    transfer_fuel) 
+    transfer_fuel,
+    get_tank_statistics,
+    get_statistics_by_fuel) 
      
 from app.services.exceptions import TankValidationError, TankNameConflictError
 
@@ -172,6 +174,28 @@ def get_history_by_id(
         )
 
     return history_by_id
+
+@router.get('/tanks/statistics', response_model=TankStatistics)
+def get_statistics(session: Session = Depends(get_session)):
+
+    result = get_tank_statistics(session=session)
+
+    return result
+
+
+@router.get('/tanks/statistics/by-fuel', response_model=list[FuelTypeStatistics])
+def get_statistics_by_fuel_type(
+    min_total_volume: Decimal | None = Query(default=None, ge=0),
+    session: Session = Depends(get_session)
+):
+    result = get_statistics_by_fuel(
+        session=session,
+        min_total_volume=min_total_volume
+    )
+
+    return result
+
+
 
 @router.post('/create_tank', response_model=TankResponse)
 def create_tank(

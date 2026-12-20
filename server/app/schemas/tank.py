@@ -1,5 +1,6 @@
 from pydantic import (BaseModel, ConfigDict, Field,
                     field_validator, ValidationInfo, model_validator)
+from fastapi import Query
 from datetime import date
 from decimal import Decimal
 
@@ -79,6 +80,19 @@ class TankPatch(BaseModel):
     capacity_m3: Decimal | None = None
 
 
+class TankStatistics(BaseModel):
+    total_tanks: int
+    total_fuel_volume: Decimal
+    average_fuel_volume: Decimal
+    max_fuel_volume: Decimal
+    min_fuel_volume: Decimal
+
+
+class FuelTypeStatistics(BaseModel):
+    fuel_type: str
+    total_tanks: int
+    total_fuel_volume: Decimal
+    average_fuel_volume: Decimal
 
 class TankRead(TankBase):
     id: int
