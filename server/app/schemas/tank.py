@@ -94,6 +94,12 @@ class FuelTypeStatistics(BaseModel):
     total_fuel_volume: Decimal
     average_fuel_volume: Decimal
 
+class TankRefuelStatistics(BaseModel):
+    tank_id: int
+    tank_name: str
+    refuel_count: int
+    total_refuel_volume: Decimal
+
 class TankRead(TankBase):
     id: int
 

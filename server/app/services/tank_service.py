@@ -138,8 +138,31 @@ def get_statistics_by_fuel(session, min_total_volume):
     return statistics
         
 
+def get_refuel_statistics(session):
+    statement = select(
+        Tank.id.label('tank_id'),
+        Tank.name.label('tank_name'),
+        func.count(RefuelHistory.id).label('refuel_count'),
+        func.coalesce(func.sum(RefuelHistory.volume), 0).label('total_refuel_volume')
+    ).outerjoin(RefuelHistory, Tank.id == RefuelHistory.tank_id
+        ).group_by(Tank.id, Tank.name
+            ).order_by(desc('total_refuel_volume'))
+
+    result = session.execute(statement)
+    statistics = result.all()
+
+    return statistics
 
 
+def get_tanks_above_average(session):
+    above_average = (select(func.avg(Tank.fuel_volume)).scalar_subquery())
+
+    statement = select(Tank).where(Tank.fuel_volume > above_average).order_by(Tank.fuel_volume.desc())
+
+    result = session.execute(statement)
+    tanks = result.scalars().all()
+
+    return tanks
 
 
 def tank_name(tank_id, session):

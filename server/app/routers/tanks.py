@@ -6,7 +6,8 @@ from decimal import Decimal
 from app.models.tank import Tank
 from app.services.exceptions import SourceTankNotFoundError, DestinationTankNotFoundError
 from app.schemas.tank import (TankResponse, TankCreate, TankUpdate,
-TankRead, NameResponce, UploadResponse, TankPatch, TankRefuel, TankStatistics, FuelTypeStatistics)
+TankRead, NameResponce, UploadResponse, TankPatch, TankRefuel, TankStatistics, FuelTypeStatistics,
+TankRefuelStatistics)
 from app.schemas.fuel_transfer import FuelTransferCreate, FuelTransferResponse
 from app.schemas.refuel_history import HistoryResponse, PaginationHistory
 from app.database import get_session
@@ -23,7 +24,9 @@ from app.services.tank_service import (get_tank_by_id,
     get_refuel_and_history,
     transfer_fuel,
     get_tank_statistics,
-    get_statistics_by_fuel) 
+    get_statistics_by_fuel,
+    get_refuel_statistics,
+    get_tanks_above_average) 
      
 from app.services.exceptions import TankValidationError, TankNameConflictError
 
@@ -192,6 +195,22 @@ def get_statistics_by_fuel_type(
         session=session,
         min_total_volume=min_total_volume
     )
+
+    return result
+
+
+@router.get('/tanks/statistics/refuels', response_model=list[TankRefuelStatistics])
+def refuel_statistics(session: Session = Depends(get_session)):
+
+    result = get_refuel_statistics(session=session)
+
+    return result
+
+
+@router.get('/tanks/above-average', response_model=list[TankResponse])
+def above_average_volume(session: Session = Depends(get_session)):
+
+    result = get_tanks_above_average(session=session)
 
     return result
 
